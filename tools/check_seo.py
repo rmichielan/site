@@ -6,6 +6,7 @@ No additional Python dependencies required.
 from html.parser import HTMLParser
 from pathlib import Path
 import json
+import re
 from urllib.parse import urlsplit,unquote
 from xml.etree import ElementTree as ET
 
@@ -15,12 +16,13 @@ PAGES={
  'index.html':'',
  'research.html':'research.html',
  'publications.html':'publications.html',
- 'interactive-papers.html':'interactive-papers.html',
  'about.html':'about.html',
  'contacts.html':'contacts.html',
  'paine.html':'paine.html',
- 'interactive-papers/planted-cliques-rgg/index.html':'interactive-papers/planted-cliques-rgg/',
 }
+# Section hidden since v1.28.0: pages stay in the repository but are unlinked, out of the sitemap and noindex.
+HIDDEN={'interactive-papers.html','interactive-papers/planted-cliques-rgg/index.html','src/pages/interactive-papers.html'}
+
 class HeadParser(HTMLParser):
  def __init__(self):
   super().__init__(convert_charrefs=True)
@@ -52,6 +54,23 @@ def citation_meta_check(parse,file,ensure):
  ensure(vals('citation_journal_title')==[rec['venue']],f'{file}: bad citation_journal_title')
  ensure(vals('citation_doi')==[rec['doi']],f'{file}: bad citation_doi')
  ensure(vals('citation_arxiv_id')==[rec['arxiv_id']],f'{file}: bad citation_arxiv_id')
+
+def publications_consistency(txt,file,ensure):
+ recs=json.loads((ROOT/'assets/publications.json').read_text(encoding='utf8'))['records']
+ want=[r['id'] for r in sorted(recs,key=lambda r:r['sort_date'],reverse=True)]
+ got=re.findall(r'<article class="pub-record" id="pub-([^"]+)"',txt)
+ ensure(got==want,f'{file}: static publication list differs from publications.json')
+ m=re.search(r'id="pub-result-count">(\d+) publications',txt)
+ ensure(bool(m) and int(m.group(1))==len(recs),f'{file}: publication count text differs from publications.json')
+ ld=re.search(r'<script type="application/ld\+json">(.*?)</script>',txt,re.S)
+ ensure(json.loads(ld.group(1))['@graph'][0]['mainEntity']['numberOfItems']==len(recs),f'{file}: JSON-LD numberOfItems differs from publications.json')
+
+def hidden_checks(ensure):
+ for file in sorted(HIDDEN):
+  txt=(ROOT/file).read_text(encoding='utf8'); parse=HeadParser();parse.feed(txt)
+  robots=[m.get('content') for m in parse.metas if m.get('name')=='robots']
+  ensure(robots==['noindex, nofollow'],f'{file}: hidden page must be noindex, nofollow')
+  if file.startswith('interactive-papers/'):citation_meta_check(parse,file,ensure)
 
 def report():
  errors=[]; counted=0
@@ -97,7 +116,8 @@ def report():
      items=page['mainEntity']['itemListElement']
      ensure(len(items)==page['mainEntity']['numberOfItems'],f'{file}: articles count mismatch')
    except (ValueError,KeyError,TypeError,IndexError) as exc:errors.append(f'{file}: invalid JSON-LD: {exc}')
-  if file=='interactive-papers/planted-cliques-rgg/index.html':citation_meta_check(parse,file,ensure)
+  ensure('interactive-papers' not in txt,f'{file}: links to the hidden Interactive Papers section')
+  if file=='publications.html':publications_consistency(txt,file,ensure)
   ensure('https://riccardo1803.github.io/site/' not in txt,f'{file}: obsolete URL')
   urls.append(canonical)
  sm=ET.parse(ROOT/'sitemap.xml').getroot()
@@ -106,7 +126,8 @@ def report():
  source=(ROOT/'src/pages/interactive-papers.html').read_text(encoding='utf8')
  ensure(BASE+'interactive-papers.html' in source,'editable source SEO is out of date')
  ensure((ROOT/'.nojekyll').is_file(),'missing .nojekyll')
- print(f'SEO checks: {counted-len(errors)}/{counted} passed on {len(PAGES)} pages.')
+ hidden_checks(ensure)
+ print(f'SEO checks: {counted-len(errors)}/{counted} passed on {len(PAGES)} public pages and {len(HIDDEN)} hidden pages.')
  for e in errors:print('FAIL:',e)
  return not errors
 

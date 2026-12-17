@@ -1,6 +1,6 @@
 {
-  "version": "1.13",
-  "last_reviewed": "2026-11-09",
+  "version": "1.14",
+  "last_reviewed": "2026-12-17",
   "sort_default": "year",
   "sort_options": [
     "year",
@@ -20,6 +20,49 @@
     "Temporal Networks"
   ],
   "records": [
+    {
+      "id": "intersection-spatial-framework",
+      "title": "From random intersection to spatial graphs: a unified asymptotic framework",
+      "year": 2026,
+      "type": "Preprint",
+      "authors": [
+        {
+          "full_name": "Alessandra Bianchi",
+          "display_name": "A. Bianchi",
+          "is_self": false
+        },
+        {
+          "full_name": "Alberto De Nicolò",
+          "display_name": "A. De Nicolò",
+          "is_self": false
+        },
+        {
+          "full_name": "Riccardo Michielan",
+          "display_name": "R. Michielan",
+          "is_self": true
+        }
+      ],
+      "venue": "arXiv",
+      "doi": "10.48550/arXiv.2611.33423",
+      "title_url": "https://doi.org/10.48550/arXiv.2611.33423",
+      "tags": [
+        "Network Modeling",
+        "Subgraphs & Motifs",
+        "Network Geometry"
+      ],
+      "keywords": [
+        "geometric random intersection graphs",
+        "random intersection graphs",
+        "clustering",
+        "subgraph counts",
+        "Poisson processes",
+        "random geometric graphs"
+      ],
+      "verified_source_url": "https://arxiv.org/pdf/2611.33423",
+      "arxiv_id": "2611.33423",
+      "source_note": "arXiv preprint; no journal version confirmed as of 2026-12-17",
+      "sort_date": "2026-11-15"
+    },
     {
       "id": "maximum-edge-overlap",
       "title": "Maximum edge overlap between independent random regular graphs",
@@ -142,9 +185,9 @@
       ],
       "verified_source_url": "https://academic.oup.com/comnet/article/14/4/cnag025/8204956",
       "arxiv_id": "2510.12365",
-      "interactive_url": "interactive-papers/planted-cliques-rgg/",
       "source_note": "Publisher lists four authors, unlike an anomalous ORCID contributor field",
-      "sort_date": "2026-07-06"
+      "sort_date": "2026-07-06",
+      "interactive_url_hidden": "interactive-papers/planted-cliques-rgg/"
     },
     {
       "id": "large-deviations",
