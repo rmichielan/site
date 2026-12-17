@@ -41,6 +41,18 @@ class HeadParser(HTMLParser):
   if self.injson:self.json+=data
   if getattr(self,'intitle',False):self.title+=data
 
+def citation_meta_check(parse,file,ensure):
+ rec={r['id']:r for r in json.loads((ROOT/'assets/publications.json').read_text(encoding='utf8'))['records']}['planted-clique']
+ def vals(name):return [m.get('content','') for m in parse.metas if m.get('name')==name]
+ def flip(a):
+  last,_,first=a.partition(', ');return f'{first} {last}'
+ ensure(vals('citation_title')==[rec['title']],f'{file}: bad citation_title')
+ ensure([flip(a) for a in vals('citation_author')]==[x['full_name'] for x in rec['authors']],f'{file}: bad citation_author list')
+ ensure(vals('citation_publication_date')==[str(rec['year'])],f'{file}: bad citation_publication_date')
+ ensure(vals('citation_journal_title')==[rec['venue']],f'{file}: bad citation_journal_title')
+ ensure(vals('citation_doi')==[rec['doi']],f'{file}: bad citation_doi')
+ ensure(vals('citation_arxiv_id')==[rec['arxiv_id']],f'{file}: bad citation_arxiv_id')
+
 def report():
  errors=[]; counted=0
  def ensure(condition,msg):
@@ -85,6 +97,7 @@ def report():
      items=page['mainEntity']['itemListElement']
      ensure(len(items)==page['mainEntity']['numberOfItems'],f'{file}: articles count mismatch')
    except (ValueError,KeyError,TypeError,IndexError) as exc:errors.append(f'{file}: invalid JSON-LD: {exc}')
+  if file=='interactive-papers/planted-cliques-rgg/index.html':citation_meta_check(parse,file,ensure)
   ensure('https://riccardo1803.github.io/site/' not in txt,f'{file}: obsolete URL')
   urls.append(canonical)
  sm=ET.parse(ROOT/'sitemap.xml').getroot()
